@@ -20,6 +20,29 @@ function site_is_live(): bool
 }
 
 /**
+ * Google Search Console — the `content` value of the HTML-tag verification
+ * method (Search Console → Add property → URL prefix → HTML tag). Paste only
+ * the token, not the whole <meta> tag. Leave '' if you verify via DNS instead.
+ */
+const GSC_VERIFICATION = 't1W_vVhttCmcnjmYBvEYU9W12bzVpGW2uk1Jj_uMCVA';
+
+/**
+ * Google Analytics 4 measurement ID (Admin → Data streams → Web → "G-XXXX").
+ * Leave '' to switch analytics off entirely.
+ */
+const GA4_MEASUREMENT_ID = 'G-EWVEZSZ7WF';
+
+/**
+ * Analytics runs only on the production domain (so the temp host and local dev
+ * never pollute the reports) and, even then, only after the visitor accepts the
+ * consent banner — see includes/header.php and the banner in footer.php.
+ */
+function analytics_enabled(): bool
+{
+    return GA4_MEASUREMENT_ID !== '' && site_is_live();
+}
+
+/**
  * Central business details (NAP) used for LocalBusiness schema, contact CTAs
  * and social links.
  *
@@ -100,7 +123,7 @@ function legal_entity_incomplete(): array
  * whenever the wording changes — GDPR Art 12 expects users to be able to see
  * which version they are reading.
  */
-const LEGAL_LAST_UPDATED = '2026-09-07';
+const LEGAL_LAST_UPDATED = '2026-11-17';
 
 /**
  * Guest reels — the biggest video a customer may upload as a testimonial.

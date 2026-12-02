@@ -339,4 +339,41 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!d.getAttribute('min')) d.setAttribute('min', today);
   });
 
+
+  /* ---------------- Analytics consent banner ---------------- */
+  // Only rendered when GA4 is configured (see includes/footer.php). The choice
+  // lives in localStorage "brc_consent"; the head script loads gtag.js on "granted".
+  const cookieBanner = document.getElementById('cookie-banner');
+  if (cookieBanner) {
+    let choice = null;
+    try { choice = localStorage.getItem('brc_consent'); } catch (e) {}
+    if (!choice) cookieBanner.classList.remove('hidden');
+
+    cookieBanner.querySelectorAll('[data-consent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.consent;
+        try { localStorage.setItem('brc_consent', value); } catch (e) {}
+        if (value === 'granted') {
+          window.brcLoadAnalytics();
+        } else {
+          gtag('consent', 'update', { analytics_storage: 'denied' });
+          // Withdrawing consent: remove any GA cookies already set on this domain.
+          document.cookie.split(';').map(c => c.split('=')[0].trim())
+            .filter(name => name === '_ga' || name.startsWith('_ga_'))
+            .forEach(name => {
+              const host = location.hostname.replace(/^www\./, '');
+              ['', '; domain=.' + host].forEach(d => {
+                document.cookie = name + '=; Max-Age=0; path=/' + d;
+              });
+            });
+        }
+        cookieBanner.classList.add('hidden');
+      });
+    });
+
+    document.querySelectorAll('[data-cookie-settings]').forEach(link => {
+      link.addEventListener('click', () => cookieBanner.classList.remove('hidden'));
+    });
+  }
+
 });

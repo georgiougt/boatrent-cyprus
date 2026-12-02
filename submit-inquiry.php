@@ -72,6 +72,7 @@ $stmt->execute([
     ':message'   => $message,
 ]);
 
+$_SESSION['ga_lead'] = true;   // footer.php reports this to GA4 as a generate_lead event
 $_SESSION['flash_success'] = 'Thanks ' . $name . '! Your inquiry is in — our team will get back to you shortly.';
 unset($_SESSION['old']);
 header('Location: ' . $redirect . '#inquiry');

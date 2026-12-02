@@ -70,6 +70,7 @@
         <a href="/privacy" class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">Privacy Policy</a>
         <a href="/cookies" class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">Cookie Policy</a>
         <a href="/terms" class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">Terms &amp; Conditions</a>
+        <?php if (analytics_enabled()): ?><button type="button" data-cookie-settings class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">Cookie settings</button><?php endif; ?>
       </nav>
       <p class="text-center sm:text-right">Charters operated by licensed local partners across Cyprus.</p>
     </div>
@@ -79,6 +80,20 @@
 <button id="back-to-top" type="button" aria-label="Back to top" class="fixed bottom-6 right-6 z-40 h-12 w-12 rounded-full bg-brand-gold text-brand-ink shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 cursor-pointer hover:bg-brand-goldL">
   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
 </button>
+
+<?php if (analytics_enabled()): ?>
+<!-- Analytics consent banner — wired up in main.js, shown until a choice is made -->
+<div id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie consent" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-2xl bg-brand-ink text-white shadow-2xl p-5">
+  <p class="text-sm text-white/80 leading-relaxed">We'd like to use Google Analytics cookies to see which boats and pages people find useful. Nothing loads unless you accept. <a href="/cookies" class="underline hover:text-brand-gold">Cookie Policy</a></p>
+  <div class="mt-4 flex gap-3">
+    <button type="button" data-consent="denied" class="flex-1 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10 transition-colors duration-200 cursor-pointer">Reject</button>
+    <button type="button" data-consent="granted" class="flex-1 rounded-full bg-brand-gold text-brand-ink px-4 py-2 text-sm font-semibold hover:bg-brand-goldL transition-colors duration-200 cursor-pointer">Accept</button>
+  </div>
+</div>
+<?php if (!empty($_SESSION['ga_lead'])): unset($_SESSION['ga_lead']); ?>
+<script>gtag('event', 'generate_lead');</script>
+<?php endif; ?>
+<?php endif; ?>
 
 <script src="<?php echo e(asset('/js/main.js')); ?>"></script>
 </body>

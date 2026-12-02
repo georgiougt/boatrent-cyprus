@@ -27,6 +27,8 @@ $seoCanonPath = parse_url($seoCanon, PHP_URL_PATH) ?: '/';
 <?php endif; ?>
 <meta name="robots" content="<?php echo e($seoRobots); ?>">
 <link rel="canonical" href="<?php echo e($seoCanon); ?>">
+<?php if (GSC_VERIFICATION !== ''): ?><meta name="google-site-verification" content="<?php echo e(GSC_VERIFICATION); ?>">
+<?php endif; ?>
 
 <!-- hreflang: only locales flagged live in site_locales() are emitted, so we
      never point crawlers at pages that don't exist yet. ru/el flip on once
@@ -106,6 +108,29 @@ if (!empty($structuredData)) {
 <!-- Compiled Tailwind (built from tailwind.config.js via `npm run build:css`) -->
 <link rel="stylesheet" href="<?php echo e(asset('/css/tailwind.css')); ?>">
 <link rel="stylesheet" href="<?php echo e(asset('/css/style.css')); ?>">
+<?php if (analytics_enabled()): ?>
+<!-- Google Analytics 4 with Consent Mode v2. Everything starts denied and
+     gtag.js itself is only fetched once the visitor accepts the cookie banner
+     (choice kept in localStorage "brc_consent"), so a visitor who declines or
+     ignores the banner makes no request to Google at all. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'});
+gtag('js', new Date());
+gtag('config', <?php echo json_encode(GA4_MEASUREMENT_ID); ?>);
+window.brcLoadAnalytics = function () {
+  gtag('consent', 'update', {analytics_storage: 'granted'});
+  if (window.brcGaLoaded) return;
+  window.brcGaLoaded = true;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + <?php echo json_encode(GA4_MEASUREMENT_ID); ?>;
+  document.head.appendChild(s);
+};
+try { if (localStorage.getItem('brc_consent') === 'granted') window.brcLoadAnalytics(); } catch (e) {}
+</script>
+<?php endif; ?>
 </head>
 <body class="bg-brand-sand text-brand-ink font-body antialiased">
 
