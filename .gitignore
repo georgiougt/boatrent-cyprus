@@ -19,3 +19,8 @@ Thumbs.db
 # Node / build tooling (compiled css/tailwind.css IS committed)
 /node_modules/
 npm-debug.log*
+
+# One-time admin password reset file (see admin/includes/auth.php) and the
+# local note of the live admin password — never commit either.
+/data/admin-password.hash
+/ADMIN-PASSWORD.txt

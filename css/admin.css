@@ -1,0 +1,21 @@
+/* Admin area extras on top of the compiled Tailwind build (css/tailwind.css).
+   Fonts are the same self-hosted files the public site uses. */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/assets/fonts/playfair-display-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+}
+
+body { font-family: 'Plus Jakarta Sans', sans-serif; }
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: #0D1A33; }
+::-webkit-scrollbar-thumb { background: #16395A; border-radius: 9px; }

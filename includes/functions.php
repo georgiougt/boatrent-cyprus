@@ -3,6 +3,49 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/content.php';
 
+/* ---------------- Session hardening ---------------- */
+// Every page reaches session_start() through this file, so the cookie flags are
+// set once here: HttpOnly keeps scripts from reading the session ID, SameSite
+// stops other sites riding on it, Secure keeps it off plain HTTP, and strict
+// mode refuses session IDs the server never issued (session fixation).
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Lax');
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        ini_set('session.cookie_secure', '1');
+    }
+}
+
+/**
+ * Record one attempt at $action by $key (usually an IP) and report whether the
+ * caller is now over $max attempts within the last $windowSeconds. Backed by
+ * the rate_limits table, so limits hold across sessions and cleared cookies.
+ */
+function rate_limit_hit(string $action, string $key, int $max, int $windowSeconds): bool
+{
+    $pdo = db();
+    $pdo->prepare("DELETE FROM rate_limits WHERE created_at < datetime('now', ?)")
+        ->execute(['-' . max($windowSeconds, 86400) . ' seconds']);
+    $pdo->prepare('INSERT INTO rate_limits (action, key) VALUES (?, ?)')->execute([$action, $key]);
+    return rate_limit_count($action, $key, $windowSeconds) > $max;
+}
+
+/** How many attempts at $action by $key fall inside the last $windowSeconds. */
+function rate_limit_count(string $action, string $key, int $windowSeconds): int
+{
+    $stmt = db()->prepare("SELECT COUNT(*) FROM rate_limits WHERE action = ? AND key = ? AND created_at > datetime('now', ?)");
+    $stmt->execute([$action, $key, '-' . $windowSeconds . ' seconds']);
+    return (int) $stmt->fetchColumn();
+}
+
+/** Forget recorded attempts, e.g. after a successful login. */
+function rate_limit_clear(string $action, string $key): void
+{
+    db()->prepare('DELETE FROM rate_limits WHERE action = ? AND key = ?')->execute([$action, $key]);
+}
+
 /* ---------------- SEO helpers ---------------- */
 
 /** Absolute site origin, e.g. https://boatrentcyprus.com */

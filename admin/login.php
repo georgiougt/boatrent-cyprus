@@ -17,7 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: /admin/index.php');
             exit;
         }
-        $error = 'Incorrect username or password.';
+        $error = login_locked_out()
+            ? 'Too many failed attempts. Please wait 15 minutes and try again.'
+            : 'Incorrect username or password.';
     }
 }
 ?>
@@ -27,16 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Login | BoatRent Cyprus</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = { theme: { extend: {
-    colors: { brand: { ink:'#0D1A33', navy:'#16395A', gold:'#12A4C9', goldL:'#46C2E0', aqua:'#1ECEB6', sand:'#E7F7FA' } },
-    fontFamily: { display:['"Playfair Display"','serif'], body:['"Plus Jakarta Sans"','sans-serif'] }
-  } } }
-</script>
-<style>body{font-family:'Plus Jakarta Sans',sans-serif}</style>
+<meta name="robots" content="noindex, nofollow">
+<!-- Self-hosted CSS only: no third-party script ever runs on the login page -->
+<link rel="stylesheet" href="<?php echo e(asset('/css/tailwind.css')); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('/css/admin.css')); ?>">
 </head>
 <body class="min-h-screen flex items-center justify-center p-6 relative overflow-hidden bg-brand-ink">
   <img src="/assets/scenery/coast-gold.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-20">
@@ -72,10 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <button type="submit" class="w-full bg-brand-gold hover:bg-brand-goldL text-brand-ink font-semibold px-6 py-3.5 rounded-full transition-colors duration-200 cursor-pointer">Sign In</button>
       </form>
-
-      <div class="mt-6 pt-5 border-t border-brand-navy/10 text-center">
-        <p class="text-xs text-brand-navy/50">Demo credentials — <span class="font-medium text-brand-navy">admin</span> / <span class="font-medium text-brand-navy">admin123</span></p>
-      </div>
     </div>
 
     <p class="text-center mt-5"><a href="/index.php" class="text-white/60 hover:text-brand-gold text-sm transition-colors duration-200 cursor-pointer">&larr; Back to website</a></p>

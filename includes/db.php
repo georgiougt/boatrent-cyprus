@@ -114,6 +114,15 @@ function init_schema(PDO $pdo): void
         );
 
         CREATE INDEX IF NOT EXISTS idx_reels_home ON reels (status, on_home, sort_order);
+
+        -- Attempts at login and form posts, for per-IP throttling (rate_limit_hit()).
+        CREATE TABLE IF NOT EXISTS rate_limits (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            action     TEXT NOT NULL,
+            key        TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_rate_limits ON rate_limits (action, key, created_at);
     ");
 
     // Migrate older databases: add charter-yacht columns if they don't exist yet.
@@ -132,11 +141,13 @@ function init_schema(PDO $pdo): void
         }
     }
 
-    // Ensure a default admin exists (username: admin / password: admin123).
+    // Ensure an admin row exists. It gets a random password nobody knows, so a
+    // fresh install is never reachable with a guessable default: set the real
+    // password through data/admin-password.hash (see apply_admin_password_reset()).
     $count = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();
     if ($count === 0) {
         $stmt = $pdo->prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)');
-        $stmt->execute(['admin', password_hash('admin123', PASSWORD_DEFAULT)]);
+        $stmt->execute(['admin', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT)]);
     }
 }
 

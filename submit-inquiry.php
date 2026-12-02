@@ -19,6 +19,21 @@ if (!csrf_check()) {
     exit;
 }
 
+// Honeypot — real people leave this hidden field empty. Pretend it worked so
+// bots get no signal to adapt to.
+if (trim($_POST['website'] ?? '') !== '') {
+    $_SESSION['flash_success'] = 'Thanks! Your inquiry is in — our team will get back to you shortly.';
+    header('Location: ' . $redirect . '#inquiry');
+    exit;
+}
+
+// No more than 5 inquiries per IP per hour — plenty for a real guest.
+if (rate_limit_hit('inquiry', $_SERVER['REMOTE_ADDR'] ?? 'unknown', 5, 3600)) {
+    $_SESSION['flash_error'] = 'You\'ve sent us several inquiries already — please try again in an hour, or email us directly.';
+    header('Location: ' . $redirect . '#inquiry');
+    exit;
+}
+
 $name      = trim($_POST['name'] ?? '');
 $email     = trim($_POST['email'] ?? '');
 $phone     = trim($_POST['phone'] ?? '');

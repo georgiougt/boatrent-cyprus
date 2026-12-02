@@ -9,12 +9,36 @@ DirectoryIndex index.php
 <FilesMatch "^\.">
   Require all denied
 </FilesMatch>
+# Project/dev files that only matter on a developer's machine or to server-side
+# code: source data, build config, docs, the local dev router and launcher.
+<FilesMatch "^(README\.md|DELIVERY-PLAN\.md|package(-lock)?\.json|tailwind\.config\.js|start\.command|router\.php|charter_yachts\.json|composer\.(json|lock))$">
+  Require all denied
+</FilesMatch>
+
+# --- Security headers on every response ---
+<IfModule mod_headers.c>
+  # HTTPS only for the next year (browsers refuse to downgrade to http://)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # No other site may frame these pages (clickjacking)
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # Browsers must trust our Content-Type, not guess one (MIME sniffing)
+  Header always set X-Content-Type-Options "nosniff"
+  # Send only the origin, never full URLs, to other sites
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # The site never needs these device features; deny them to any embedded content
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Don't advertise the PHP version to scanners
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
   # Block direct web access to the database folder and PHP includes
   RewriteRule ^(data|includes)/ - [F,L]
+  # ...and folders that are build tooling or admin internals, never pages
+  RewriteRule ^(scripts|node_modules|Boat\ Photos|admin/includes)/ - [F,L]
 
   # Serve existing files and directories as-is (css, js, images, admin, sitemap.php, robots.txt …)
   RewriteCond %{REQUEST_FILENAME} -f [OR]

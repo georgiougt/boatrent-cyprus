@@ -20,22 +20,10 @@ function adminNav(string $page, string $current, string $href, string $label, st
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?php echo isset($adminTitle) ? e($adminTitle) . ' · Admin' : 'Admin'; ?> | BoatRent Cyprus</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = { theme: { extend: {
-    colors: { brand: { ink:'#0D1A33', navy:'#16395A', navy2:'#1F567C', gold:'#12A4C9', goldL:'#46C2E0', aqua:'#1ECEB6', aquaD:'#0C7A6E', sand:'#E7F7FA', foam:'#D2E7EF' } },
-    fontFamily: { display:['"Playfair Display"','serif'], body:['"Plus Jakarta Sans"','sans-serif'] }
-  } } }
-</script>
-<style>
-  body { font-family: 'Plus Jakarta Sans', sans-serif; }
-  ::-webkit-scrollbar { width: 9px; }
-  ::-webkit-scrollbar-track { background: #0D1A33; }
-  ::-webkit-scrollbar-thumb { background: #16395A; border-radius: 9px; }
-</style>
+<meta name="robots" content="noindex, nofollow">
+<!-- Self-hosted CSS only: no third-party script runs inside the admin area -->
+<link rel="stylesheet" href="<?php echo e(asset('/css/tailwind.css')); ?>">
+<link rel="stylesheet" href="<?php echo e(asset('/css/admin.css')); ?>">
 </head>
 <body class="bg-brand-sand text-brand-ink min-h-screen">
 <div class="flex min-h-screen">
@@ -61,7 +49,8 @@ function adminNav(string $page, string $current, string $href, string $label, st
       echo adminNav('import-reels.php', $adminPage, '/admin/import-reels.php', 'Import Reels', 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15');
       ?>
       <div class="pt-3 mt-3 border-t border-white/10">
-        <?php echo adminNav('', $adminPage, '/index.php', 'View Website', 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14'); ?>
+        <?php echo adminNav('account.php', $adminPage, '/admin/account.php', 'Change Password', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'); ?>
+        <?php echo adminNav('', $adminPage, '/index.php', 'View Website','M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14'); ?>
       </div>
     </nav>
 
