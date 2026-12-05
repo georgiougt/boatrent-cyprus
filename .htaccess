@@ -35,6 +35,12 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # One address for the whole site: send www.boatrentcyprus.com to the bare
+  # domain (keeps SEO signals on one host). Needs the SSL certificate to cover
+  # www too, or browsers warn before this redirect can run.
+  RewriteCond %{HTTP_HOST} ^www\.boatrentcyprus\.com$ [NC]
+  RewriteRule ^ https://boatrentcyprus.com%{REQUEST_URI} [R=301,L]
+
   # Block direct web access to the database folder and PHP includes
   RewriteRule ^(data|includes)/ - [F,L]
   # ...and folders that are build tooling or admin internals, never pages
