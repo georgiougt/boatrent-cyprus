@@ -27,7 +27,7 @@ include __DIR__ . '/includes/header.php';
     <div class="lg:col-span-2 reveal-left space-y-5">
       <?php
       $cards = [
-        ['Email', 'hello@boatrentcyprus.com', 'mailto:hello@boatrentcyprus.com', 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
+        ['Email', 'book@boatrentcyprus.com', 'mailto:book@boatrentcyprus.com', 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
         ['Phone / WhatsApp', '+357 96 099966', 'tel:+35796099966', 'M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.5a1 1 0 01-.5 1.2l-2.26 1.13a11 11 0 005.52 5.52l1.13-2.26a1 1 0 011.2-.5l4.5 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z'],
         ['Office', 'Limassol Marina, Cyprus', '#', 'M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z'],
       ];
