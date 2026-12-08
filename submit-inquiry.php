@@ -87,6 +87,21 @@ $stmt->execute([
     ':message'   => $message,
 ]);
 
+// Copy the inquiry to the business inbox. It is already saved above, so a
+// failed send only gets logged — the guest still sees their success message.
+require_once __DIR__ . '/includes/mailer.php';
+notify_new_inquiry([
+    'name'      => $name,
+    'email'     => $email,
+    'phone'     => $phone,
+    'boat_name' => $boatName,
+    'city'      => $city,
+    'date_from' => $from,
+    'date_to'   => $to,
+    'guests'    => $guests,
+    'message'   => $message,
+]);
+
 $_SESSION['ga_lead'] = true;   // footer.php reports this to GA4 as a generate_lead event
 $_SESSION['flash_success'] = 'Thanks ' . $name . '! Your inquiry is in — our team will get back to you shortly.';
 unset($_SESSION['old']);
