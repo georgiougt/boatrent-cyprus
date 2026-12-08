@@ -86,7 +86,7 @@ include __DIR__ . '/includes/header.php';
         Tell us what you want
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
       </a>
-      <a href="https://wa.me/35799000000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-white/25 hover:border-brand-gold text-white font-semibold px-7 py-3.5 rounded-full transition-colors duration-200 cursor-pointer">
+      <a href="https://wa.me/35796099966" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-white/25 hover:border-brand-gold text-white font-semibold px-7 py-3.5 rounded-full transition-colors duration-200 cursor-pointer">
         Message us on WhatsApp
       </a>
     </div>
