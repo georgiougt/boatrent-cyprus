@@ -67,7 +67,7 @@ From the dashboard you can:
 
 ## Notes
 
-- Inquiries are stored in the database and shown in the dashboard (no mail server needed). To add email notifications later, hook into `submit-inquiry.php` after the `INSERT`.
+- Inquiries are stored in the database and shown in the dashboard, and a copy is emailed to `business()['email']` (see `includes/mailer.php`, which uses PHP `mail()`). The email is best-effort: if it fails, the inquiry is still in the dashboard.
 - Placeholder photos load from Unsplash, so an internet connection is needed for images. Swap the URLs in `includes/db.php` (and the hero `<img>` tags) for your own once you have real photography; you can drop files into `images/`.
 - Forms use CSRF tokens and server-side validation; the admin area is session-protected.
 - **Destination covers** — the homepage destination cards use `images/destinations/<city-slug>.webp`: a yacht that operates from that town, pre-cropped to the card's 800×576. Serving the originals (1600–1920px wide) would cost ~1.3 MB for pixels the browser crops away; cropped they total ~350 KB. `city_cover_image()` in `includes/functions.php` names the vessel behind each one and falls back to the city's scenery photo if a file is missing. To swap one, drop a new 800×576 WebP at that path — or regenerate from a boat photo:
