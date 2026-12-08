@@ -57,7 +57,7 @@
       <div>
         <h3 class="font-display text-lg font-semibold mb-4">Get in touch</h3>
         <ul class="space-y-2 text-sm text-white/55">
-          <li><a href="mailto:hello@boatrentcyprus.com" class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">hello@boatrentcyprus.com</a></li>
+          <li><a href="mailto:book@boatrentcyprus.com" class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">book@boatrentcyprus.com</a></li>
           <li><a href="tel:+35796099966" class="hover:text-brand-gold transition-colors duration-200 cursor-pointer">+357 96 099966</a></li>
           <li class="text-white/40 pt-2">Limassol Marina, Cyprus</li>
         </ul>

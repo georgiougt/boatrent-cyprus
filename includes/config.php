@@ -57,7 +57,7 @@ function business(): array
         'legalName' => 'BoatRent Cyprus',                       // TODO: registered company name
         'phone'     => '+357 96 099966',
         'whatsapp'  => '35796099966',
-        'email'     => 'hello@boatrentcyprus.com',              // TODO: real inbox
+        'email'     => 'book@boatrentcyprus.com',
         'priceRange'=> '€€€',
         'street'    => 'Limassol Marina',                       // TODO: real street address
         'locality'  => 'Limassol',
@@ -97,8 +97,8 @@ function legal_entity(): array
         'regNumber'      => '',              // TODO: Registrar of Companies number, e.g. HE 123456
         'vatNumber'      => '',              // TODO: VAT number, e.g. CY10123456X — or '' if not registered
         'address'        => '',              // TODO: full registered address incl. postcode
-        'email'          => 'hello@boatrentcyprus.com',   // TODO: monitored inbox
-        'privacyEmail'   => 'hello@boatrentcyprus.com',   // TODO: inbox for data-protection requests
+        'email'          => 'book@boatrentcyprus.com',
+        'privacyEmail'   => 'book@boatrentcyprus.com',
         'phone'          => '+357 96 099966',
         // Optional: charter/travel licence details, if the business holds one.
         'licence'        => '',              // TODO: e.g. "Deputy Ministry of Tourism licence no. 1234"
