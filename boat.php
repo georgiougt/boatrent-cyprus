@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/spam.php';
 session_start();
 
 // Prefer clean slug routing (/boat/{slug}); fall back to ?id= for internal/admin links.
@@ -226,8 +227,7 @@ echo json_ld([
 
           <form action="/submit-inquiry.php" method="post" data-validate novalidate class="space-y-3">
             <?php echo csrf_field(); ?>
-            <!-- Honeypot: hidden from people, filled in by spam bots -->
-            <p class="hidden" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+            <?php echo spam_fields(); ?>
             <input type="hidden" name="boat_id" value="<?php echo (int) $boat['id']; ?>">
             <input type="hidden" name="city" value="<?php echo e($boat['city_name']); ?>">
 

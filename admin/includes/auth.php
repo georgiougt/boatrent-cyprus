@@ -142,7 +142,7 @@ function admin_stats(): array
     return [
         'boats'      => (int) $pdo->query('SELECT COUNT(*) FROM boats')->fetchColumn(),
         'active'     => (int) $pdo->query("SELECT COUNT(*) FROM boats WHERE status='active'")->fetchColumn(),
-        'inquiries'  => (int) $pdo->query('SELECT COUNT(*) FROM inquiries')->fetchColumn(),
+        'inquiries'  => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status<>'spam'")->fetchColumn(),
         'new'        => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status='new'")->fetchColumn(),
         'reels'      => (int) $pdo->query('SELECT COUNT(*) FROM reels')->fetchColumn(),
         'reelsNew'   => (int) $pdo->query("SELECT COUNT(*) FROM reels WHERE status='pending'")->fetchColumn(),

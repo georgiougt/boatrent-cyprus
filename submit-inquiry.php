@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/spam.php';
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -70,9 +71,12 @@ if ($inquiryBoat) {
     }
 }
 
+// Likely spam is kept, but filed under "Spam" in the admin and not emailed.
+$isSpam = spam_score($_POST, compact('name', 'email', 'phone', 'message')) >= SPAM_THRESHOLD;
+
 $stmt = db()->prepare("
     INSERT INTO inquiries (boat_id, boat_name, name, email, phone, city, date_from, date_to, guests, message, status)
-    VALUES (:boat_id, :boat_name, :name, :email, :phone, :city, :date_from, :date_to, :guests, :message, 'new')
+    VALUES (:boat_id, :boat_name, :name, :email, :phone, :city, :date_from, :date_to, :guests, :message, :status)
 ");
 $stmt->execute([
     ':boat_id'   => $boatId,
@@ -85,24 +89,26 @@ $stmt->execute([
     ':date_to'   => $to,
     ':guests'    => $guests,
     ':message'   => $message,
+    ':status'    => $isSpam ? 'spam' : 'new',
 ]);
 
 // Copy the inquiry to the business inbox. It is already saved above, so a
 // failed send only gets logged — the guest still sees their success message.
-require_once __DIR__ . '/includes/mailer.php';
-notify_new_inquiry([
-    'name'      => $name,
-    'email'     => $email,
-    'phone'     => $phone,
-    'boat_name' => $boatName,
-    'city'      => $city,
-    'date_from' => $from,
-    'date_to'   => $to,
-    'guests'    => $guests,
-    'message'   => $message,
-]);
-
-$_SESSION['ga_lead'] = true;   // footer.php reports this to GA4 as a generate_lead event
+if (!$isSpam) {
+    require_once __DIR__ . '/includes/mailer.php';
+    notify_new_inquiry([
+        'name'      => $name,
+        'email'     => $email,
+        'phone'     => $phone,
+        'boat_name' => $boatName,
+        'city'      => $city,
+        'date_from' => $from,
+        'date_to'   => $to,
+        'guests'    => $guests,
+        'message'   => $message,
+    ]);
+    $_SESSION['ga_lead'] = true;   // footer.php reports this to GA4 as a generate_lead event
+}
 $_SESSION['flash_success'] = 'Thanks ' . $name . '! Your inquiry is in — our team will get back to you shortly.';
 unset($_SESSION['old']);
 header('Location: ' . $redirect . '#inquiry');

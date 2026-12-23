@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Contact';
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/spam.php';
 session_start();
 
 $flashSuccess = $_SESSION['flash_success'] ?? null;
@@ -68,8 +69,7 @@ include __DIR__ . '/includes/header.php';
 
         <form action="/submit-inquiry.php" method="post" data-validate novalidate class="grid sm:grid-cols-2 gap-5">
           <?php echo csrf_field(); ?>
-          <!-- Honeypot: hidden from people, filled in by spam bots -->
-          <p class="hidden" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+          <?php echo spam_fields(); ?>
           <div>
             <label for="name" class="block text-sm font-medium text-brand-navy/70 mb-1.5">Full name</label>
             <input id="name" name="name" type="text" required value="<?php echo e($old['name'] ?? ''); ?>" placeholder="Your name" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua">

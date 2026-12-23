@@ -85,7 +85,7 @@ function init_schema(PDO $pdo): void
             date_to     TEXT,
             guests      INTEGER,
             message     TEXT,
-            status      TEXT NOT NULL DEFAULT 'new',  -- new | contacted | closed
+            status      TEXT NOT NULL DEFAULT 'new',  -- new | contacted | closed | spam
             created_at  TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
@@ -227,7 +227,7 @@ function insert_charter_yachts(PDO $pdo, string $jsonPath, int $cityId): int
             VALUES
                 (:name, :slug, :city_id, :type, :capacity, :length_m, :cabins, :year, :crewed,
                  :price_hour, :price_day, :description, :features, :image_url, :gallery, :featured,
-                 'active', :builder, :speed, :beam, :price_label, :pricing, :price_note)
+                 :status, :builder, :speed, :beam, :price_label, :pricing, :price_note)
         ");
 
         $count = 0;
@@ -252,6 +252,8 @@ function insert_charter_yachts(PDO $pdo, string $jsonPath, int $cityId): int
                 ':image_url'   => $y['image'] ?? '',
                 ':gallery'     => json_encode($y['gallery'] ?? []),
                 ':featured'    => in_array($y['name'], $featuredNames, true) ? 1 : 0,
+                // "status": "hidden" keeps a boat in the file but off the site.
+                ':status'      => ($y['status'] ?? 'active') === 'hidden' ? 'hidden' : 'active',
                 ':builder'     => $specs['builder'] ?? null,
                 ':speed'       => $y['speed'] ?? null,
                 ':beam'        => $specs['beam'] ?? null,
