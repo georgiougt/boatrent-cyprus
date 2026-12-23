@@ -1518,7 +1518,7 @@
     "length": "12.5M",
     "price": "€1,295 / 6 hours",
     "priceNote": "",
-    "description": "Latchi Icon is the most affordable way onto the Akamas coast: €695 for two hours and €1,295 for six, on a 12.5-metre boat licensed for 16 guests with a single cabin, a bathroom and a skipper.\n\nWhat makes her stand out is that the inclusions do not thin out to match the price. Sparkling wine, local beer, soft drinks, seasonal fruit, towels and snorkelling masks all come with the charter, and fuel is covered — a list that several boats at twice the rate do not match.\n\nLatsi is the departure point for the Blue Lagoon, and on a boat this size you reach it in comfortable time and anchor close in. The day takes in the lagoon itself, the hidden coves along the protected Akamas shoreline, and the sea caves that punctuate the peninsula, before a scenic run back to the harbour. For couples and small families it is the easiest introduction to chartering a boat in western Cyprus.",
+    "description": "Latchi Icon is one of the most affordable ways onto the Akamas coast: €695 for two hours and €1,295 for six, on a 12.5-metre boat licensed for 16 guests with a single cabin, a bathroom and a skipper.\n\nWhat makes her stand out is that the inclusions do not thin out to match the price. Sparkling wine, local beer, soft drinks, seasonal fruit, towels and snorkelling masks all come with the charter, and fuel is covered — a list that several boats at twice the rate do not match.\n\nLatsi is the departure point for the Blue Lagoon, and on a boat this size you reach it in comfortable time and anchor close in. The day takes in the lagoon itself, the hidden coves along the protected Akamas shoreline, and the sea caves that punctuate the peninsula, before a scenic run back to the harbour. For couples and small families it is the easiest introduction to chartering a boat in western Cyprus.",
     "image": "/images/latchi-icon/image-1.webp",
     "gallery": [
       "/images/latchi-icon/image-1.webp"
@@ -1945,7 +1945,7 @@
     "length": "14M",
     "price": "€1,600 / day",
     "priceNote": "",
-    "description": "Calypso is the most affordable charter in the fleet — €400 for two hours, €1,600 for a full eight-hour day, for a 14-metre boat licensed to carry 20 guests.\n\nShe is built for daytime use: open deck, one bathroom, no cabins, a crew of two. Nothing is given over to accommodation, which is why twenty people fit comfortably on a hull this length and why the price sits where it does. For a group that wants a boat for the day rather than a floating hotel, none of that is a compromise.\n\nLarnaca is the calmest of the charter bases, with a wide sheltered bay and gentle water that suits families and nervous swimmers. Days take in the Zenobia wreck, where you can snorkel above the hull, and the quiet bays down toward Cape Kiti. An experienced captain, snorkelling masks and fuel are included; food and drink are brought aboard, which keeps the total cost down further.",
+    "description": "Calypso is one of the most affordable charters in the fleet — €400 for two hours, €1,600 for a full eight-hour day, for a 14-metre boat licensed to carry 20 guests.\n\nShe is built for daytime use: open deck, one bathroom, no cabins, a crew of two. Nothing is given over to accommodation, which is why twenty people fit comfortably on a hull this length and why the price sits where it does. For a group that wants a boat for the day rather than a floating hotel, none of that is a compromise.\n\nLarnaca is the calmest of the charter bases, with a wide sheltered bay and gentle water that suits families and nervous swimmers. Days take in the Zenobia wreck, where you can snorkel above the hull, and the quiet bays down toward Cape Kiti. An experienced captain, snorkelling masks and fuel are included; food and drink are brought aboard, which keeps the total cost down further.",
     "image": "/images/calypso/image-1.webp",
     "gallery": [
       "/images/calypso/image-1.webp"
@@ -2610,5 +2610,215 @@
       "year": ""
     },
     "source_url": ""
+  },
+  {
+    "id": 58,
+    "name": "Bavaria C42",
+    "slug": "bavaria-c42",
+    "city": "latsi",
+    "type": "Sailing Yacht",
+    "category": "charter",
+    "capacity": "12 Guests",
+    "length": "12.9M",
+    "speed": "8 Knots",
+    "price": "€1,490 / 6 hours",
+    "priceNote": "Price is for the whole boat, not per person. Skipper, fuel, water, fresh fruit, towels and snorkelling equipment included. Food can be arranged in advance at extra cost.",
+    "description": "The Bavaria C42 is the boat to pick if you want to sail the Akamas rather than motor along it. She is a modern 12.9-metre cruising yacht with a broad, V-shaped bow, and in a decent breeze she settles into six to eight knots with the engine off. When the wind drops, the skipper motors on to the next bay.\n\nThere is room for 12 on deck: a sunpad forward, cushioned seating around the twin-wheel cockpit, and a swim platform at the stern for getting in and out at the Blue Lagoon. Below are three cabins, two bathrooms, a galley and a saloon with a proper dining table, so there is somewhere cool to sit when the midday sun gets too much.\n\nCharters leave from Latsi for two, four or six hours, from €695 to €1,490 for the whole boat. A skipper, fuel, snorkelling equipment, towels, water and a fresh fruit platter are included.",
+    "image": "/images/bavaria-c42/image-1.webp",
+    "gallery": [
+      "/images/bavaria-c42/image-1.webp",
+      "/images/bavaria-c42/image-2.webp",
+      "/images/bavaria-c42/image-3.webp",
+      "/images/bavaria-c42/image-4.webp",
+      "/images/bavaria-c42/image-5.webp",
+      "/images/bavaria-c42/image-6.webp",
+      "/images/bavaria-c42/image-7.webp",
+      "/images/bavaria-c42/image-8.webp",
+      "/images/bavaria-c42/image-9.webp",
+      "/images/bavaria-c42/image-10.webp"
+    ],
+    "features": [
+      "Professional Skipper Included",
+      "Fuel Included",
+      "Snorkelling Equipment",
+      "Towels, Water & Fresh Fruit",
+      "Three Cabins & Two Bathrooms",
+      "Foredeck Sunpad",
+      "Stern Swim Platform",
+      "Twin-Wheel Cockpit",
+      "Galley & Saloon"
+    ],
+    "detailedPricing": {
+      "2 Hours": "€695",
+      "4 Hours": "€1,045",
+      "6 Hours": "€1,490"
+    },
+    "specs": {
+      "cabins": "3",
+      "crew": "1",
+      "builder": "Bavaria",
+      "beam": "4.3 m",
+      "year": ""
+    },
+    "source_url": "https://latchicharters.com/yachts/bavaria-c42-breaking-wind/"
+  },
+  {
+    "id": 59,
+    "name": "Jeanneau NC33",
+    "slug": "jeanneau-nc33",
+    "city": "latsi",
+    "type": "Motor Yacht",
+    "category": "charter",
+    "capacity": "11 Guests",
+    "length": "10.05M",
+    "speed": "26 Knots (cruising)",
+    "price": "€1,050 / 6 hours",
+    "priceNote": "Price is for the whole boat, not per person. Skipper, fuel, water, fresh fruit, towels and snorkelling equipment included. Food can be arranged in advance at extra cost.",
+    "description": "The Jeanneau NC33 suits families: ten metres long, easy to move around, and with an enclosed saloon that gives you real shade and air conditioning. Wide side decks and a door beside the helm mean nobody has to clamber, and the glass runs almost floor to ceiling, so you still see the coast from inside.\n\nThe seating at the stern changes with the day. It faces forward under way, then becomes a lounge or a dining spot once the anchor is down, with a teak swim platform right behind it. There is another sunpad on the bow, and two cabins, a bathroom and a galley below. She carries 11 guests and cruises at 23 to 26 knots on a hull drawn by Michael Peters, which makes for a steady ride along the Akamas.\n\nFrom Latsi she charters for two, three, four or six hours, from €475 to €1,050 for the whole boat. A skipper, fuel, snorkelling equipment, towels, bottled water and seasonal fruit are included, and pick-up is available from selected hotels.",
+    "image": "/images/jeanneau-nc33/image-1.webp",
+    "gallery": [
+      "/images/jeanneau-nc33/image-1.webp",
+      "/images/jeanneau-nc33/image-2.webp",
+      "/images/jeanneau-nc33/image-3.webp",
+      "/images/jeanneau-nc33/image-4.webp",
+      "/images/jeanneau-nc33/image-5.webp",
+      "/images/jeanneau-nc33/image-6.webp",
+      "/images/jeanneau-nc33/image-7.webp",
+      "/images/jeanneau-nc33/image-8.webp",
+      "/images/jeanneau-nc33/image-9.webp",
+      "/images/jeanneau-nc33/image-10.webp"
+    ],
+    "features": [
+      "Professional Skipper Included",
+      "Fuel Included",
+      "Snorkelling Equipment",
+      "Towels, Water & Fresh Fruit",
+      "Air-Conditioned Saloon",
+      "Convertible Aft Seating",
+      "Bow Sunpad",
+      "Teak Swim Platform",
+      "Hotel Transfer (selected hotels)"
+    ],
+    "detailedPricing": {
+      "2 Hours": "€475",
+      "3 Hours": "€720",
+      "4 Hours": "€850",
+      "6 Hours": "€1,050"
+    },
+    "specs": {
+      "cabins": "2",
+      "crew": "1",
+      "builder": "Jeanneau",
+      "beam": "3.32 m",
+      "year": ""
+    },
+    "source_url": "https://latchicharters.com/yachts/jeanneau-nc33-princess-leah/"
+  },
+  {
+    "id": 60,
+    "name": "Karnic CS10",
+    "slug": "karnic-cs10",
+    "city": "latsi",
+    "type": "Motor Yacht",
+    "category": "charter",
+    "capacity": "14 Guests",
+    "length": "10.53M",
+    "speed": "40 Knots",
+    "price": "€1,195 / 6 hours",
+    "priceNote": "Price is for the whole boat, not per person. Skipper, fuel, water, fresh fruit, towels and snorkelling equipment included. Food can be arranged in advance at extra cost.",
+    "description": "The Karnic CS10 is the sociable one: an open sports cruiser with space for 14 guests, wide sunbeds across the bow, wraparound seating aft and a wet bar in between. If the plan is music, swimming and a long lunch at anchor with a big group, this is the layout for it.\n\nTwin 250 hp outboards cruise her at 25 to 30 knots and take her past 40, so the Blue Lagoon is a short run from Latsi and there is time left over for the Manolis Bay caves. Her deep-V hull keeps the ride dry when the sea picks up. Below there is a cabin with soft seating and mood lighting, plus a modern bathroom, for anyone who needs a break from the sun.\n\nShe charters for two, four or six hours, from €550 to €1,195 for the whole boat. A skipper, fuel, snorkelling equipment, towels, water and fresh fruit are included; food can be arranged before you arrive.",
+    "image": "/images/karnic-cs10/image-1.webp",
+    "gallery": [
+      "/images/karnic-cs10/image-1.webp",
+      "/images/karnic-cs10/image-2.webp",
+      "/images/karnic-cs10/image-3.webp",
+      "/images/karnic-cs10/image-4.webp",
+      "/images/karnic-cs10/image-5.webp",
+      "/images/karnic-cs10/image-6.webp",
+      "/images/karnic-cs10/image-7.webp",
+      "/images/karnic-cs10/image-8.webp",
+      "/images/karnic-cs10/image-9.webp",
+      "/images/karnic-cs10/image-10.webp",
+      "/images/karnic-cs10/image-11.webp",
+      "/images/karnic-cs10/image-12.webp"
+    ],
+    "features": [
+      "Professional Skipper Included",
+      "Fuel Included",
+      "Snorkelling Equipment",
+      "Towels, Water & Fresh Fruit",
+      "Twin 250 hp Outboards",
+      "Large Bow Sunbeds",
+      "Cockpit Dining Table",
+      "Wet Bar",
+      "Onboard Sound System",
+      "Cabin & Bathroom"
+    ],
+    "detailedPricing": {
+      "2 Hours": "€550",
+      "4 Hours": "€895",
+      "6 Hours": "€1,195"
+    },
+    "specs": {
+      "cabins": "2",
+      "crew": "1",
+      "builder": "Karnic",
+      "beam": "3.32 m",
+      "year": ""
+    },
+    "source_url": "https://latchicharters.com/yachts/karnic-cs10-blue-lagoon-flyer/"
+  },
+  {
+    "id": 61,
+    "name": "Karnic SL800",
+    "slug": "karnic-sl800",
+    "city": "latsi",
+    "type": "Motor Yacht",
+    "category": "charter",
+    "capacity": "11 Guests",
+    "length": "9.2M",
+    "speed": "45 Knots",
+    "price": "€875 / 6 hours",
+    "priceNote": "Price is for the whole boat, not per person. Skipper, fuel, water, fresh fruit, towels and snorkelling equipment included. Food can be arranged in advance at extra cost.",
+    "description": "The Karnic SL800 is a Cyprus-built boat, nominated for European Powerboat of the Year in 2020, and the lowest-priced boat we list in Latsi. She is 9.2 metres long and takes 11 guests.\n\nTwin 200 hp outboards give her a comfortable 30-knot cruise and around 45 flat out, though she is just as happy ambling along the Akamas at ten. The deck seating rearranges for sunbathing or lunch, there is a sundeck on the bow and a swim platform aft, and the air-conditioned cabin has seating, a bathroom and space to lie down. Three sister boats run from the harbour, which helps if you are a larger party wanting to go out together.\n\nCharters run for two, four or six hours, from €375 to €875 for the whole boat. A skipper, fuel, snorkelling equipment, towels, bottled water and seasonal fruit are included, and pick-up is available from selected hotels.",
+    "image": "/images/karnic-sl800/image-1.webp",
+    "gallery": [
+      "/images/karnic-sl800/image-1.webp",
+      "/images/karnic-sl800/image-2.webp",
+      "/images/karnic-sl800/image-3.webp",
+      "/images/karnic-sl800/image-4.webp",
+      "/images/karnic-sl800/image-5.webp",
+      "/images/karnic-sl800/image-6.webp",
+      "/images/karnic-sl800/image-7.webp",
+      "/images/karnic-sl800/image-8.webp",
+      "/images/karnic-sl800/image-9.webp",
+      "/images/karnic-sl800/image-10.webp",
+      "/images/karnic-sl800/image-11.webp"
+    ],
+    "features": [
+      "Professional Skipper Included",
+      "Fuel Included",
+      "Snorkelling Equipment",
+      "Towels, Water & Fresh Fruit",
+      "Twin 200 hp Outboards",
+      "Bow Sundeck",
+      "Air-Conditioned Cabin",
+      "Bathroom",
+      "Freshwater Shower",
+      "Hotel Transfer (selected hotels)"
+    ],
+    "detailedPricing": {
+      "2 Hours": "€375",
+      "4 Hours": "€625",
+      "6 Hours": "€875"
+    },
+    "specs": {
+      "cabins": "1",
+      "crew": "1",
+      "builder": "Karnic",
+      "beam": "2.96 m",
+      "year": ""
+    },
+    "source_url": "https://latchicharters.com/yachts/karnic-sl800-the-distinctive-choice/"
   }
 ]
