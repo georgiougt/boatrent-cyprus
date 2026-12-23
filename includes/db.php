@@ -216,8 +216,26 @@ function insert_charter_yachts(PDO $pdo, string $jsonPath, int $cityId): int
         $pdo->beginTransaction();
     }
 
+    // Photos uploaded in the admin exist only on the server, so an import must
+    // not lose them: boats in the file keep their uploaded photos and status,
+    // and boats added by hand (not in the file) are left alone.
+    $fileSlugs = array_map(fn($y) => $y['slug'] ?? slugify($y['name']), $yachts);
+    $keepIds = [0];
+    $keepPhotos = [];
+    foreach ($pdo->query('SELECT id, slug, image_url, gallery, status FROM boats')->fetchAll(PDO::FETCH_ASSOC) as $b) {
+        $paths = array_merge([$b['image_url']], json_decode((string) $b['gallery'], true) ?: []);
+        if (!array_filter($paths, fn($p) => strpos((string) $p, '/uploads/boats/') === 0)) {
+            continue;
+        }
+        if (in_array($b['slug'], $fileSlugs, true)) {
+            $keepPhotos[] = $b;
+        } else {
+            $keepIds[] = (int) $b['id'];
+        }
+    }
+
     try {
-        $pdo->exec('DELETE FROM boats');
+        $pdo->exec('DELETE FROM boats WHERE id NOT IN (' . implode(',', $keepIds) . ')');
 
         $stmt = $pdo->prepare("
             INSERT INTO boats
@@ -262,6 +280,11 @@ function insert_charter_yachts(PDO $pdo, string $jsonPath, int $cityId): int
                 ':price_note'  => $y['priceNote'] ?? null,
             ]);
             $count++;
+        }
+
+        $restore = $pdo->prepare('UPDATE boats SET image_url = ?, gallery = ?, status = ? WHERE slug = ?');
+        foreach ($keepPhotos as $b) {
+            $restore->execute([$b['image_url'], $b['gallery'], $b['status'], $b['slug']]);
         }
     } catch (Throwable $e) {
         if ($ownTransaction) {

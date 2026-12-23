@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/boat-photos.php';
 require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_check()) {
@@ -7,6 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_check()) {
     if ($id) {
         $stmt = db()->prepare('DELETE FROM boats WHERE id = ?');
         $stmt->execute([$id]);
+        prune_boat_photos();
         $_SESSION['admin_flash'] = 'Boat deleted.';
     }
 }

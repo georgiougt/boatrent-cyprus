@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/boat-photos.php';
 require_admin();
 
 $pdo = db();
@@ -12,8 +13,9 @@ $boat = [
     'name' => '', 'city_id' => $cities[0]['id'] ?? 1, 'type' => 'Luxury Yacht',
     'capacity' => 8, 'length_m' => '', 'cabins' => 0, 'year' => date('Y'),
     'crewed' => 1, 'price_hour' => '', 'price_day' => '', 'description' => '',
-    'features' => '', 'image_url' => '', 'gallery' => '', 'featured' => 0, 'status' => 'active',
+    'features' => '', 'featured' => 0, 'status' => 'active',
 ];
+$photos = [];
 
 if ($isEdit) {
     $stmt = $pdo->prepare('SELECT * FROM boats WHERE id = ?');
@@ -27,7 +29,7 @@ if ($isEdit) {
     $boat = $existing;
     // features stored as JSON -> textarea lines
     $boat['features'] = implode("\n", json_arr($existing['features']));
-    $boat['gallery']  = implode("\n", json_arr($existing['gallery']));
+    $photos = boat_photos($existing);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -48,8 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $boat['price_day']   = (float) ($_POST['price_day'] ?? 0);
     $boat['description'] = trim($_POST['description'] ?? '');
     $boat['features']    = trim($_POST['features'] ?? '');
-    $boat['image_url']   = trim($_POST['image_url'] ?? '');
-    $boat['gallery']     = trim($_POST['gallery'] ?? '');
+    // Photos on our own site, plus any outside address this boat already had.
+    $photos = array_values(array_unique(array_filter(
+        (array) ($_POST['photos'] ?? []),
+        fn($p) => is_string($p) && (is_site_photo($p) || in_array($p, $photos, true))
+    )));
     $boat['featured']    = isset($_POST['featured']) ? 1 : 0;
     $boat['status']      = ($_POST['status'] ?? 'active') === 'hidden' ? 'hidden' : 'active';
 
@@ -59,14 +64,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($boat['type'] === '')                  $errors[] = 'Vessel type is required.';
     if ($boat['capacity'] < 1)                 $errors[] = 'Capacity must be at least 1.';
     if ($boat['price_day'] <= 0)               $errors[] = 'Daily price must be greater than 0.';
-    if ($boat['image_url'] === '')             $errors[] = 'A main image URL is required.';
+    if (!$photos && $boat['status'] === 'active') $errors[] = 'Add at least one photo, or set the boat to Hidden.';
 
     if (!$errors) {
         // Normalise list fields to JSON
         $featuresArr = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $boat['features']))));
-        $galleryArr  = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $boat['gallery']))));
         $featuresJson = json_encode($featuresArr);
-        $galleryJson  = json_encode($galleryArr);
+        $galleryJson  = json_encode($photos);
 
         if ($isEdit) {
             $stmt = $pdo->prepare("
@@ -102,9 +106,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':capacity' => $boat['capacity'], ':length_m' => $boat['length_m'], ':cabins' => $boat['cabins'],
             ':year' => $boat['year'], ':crewed' => $boat['crewed'], ':price_hour' => $boat['price_hour'],
             ':price_day' => $boat['price_day'], ':description' => $boat['description'],
-            ':features' => $featuresJson, ':image_url' => $boat['image_url'], ':gallery' => $galleryJson,
+            ':features' => $featuresJson, ':image_url' => $photos[0] ?? '', ':gallery' => $galleryJson,
             ':featured' => $boat['featured'], ':status' => $boat['status'],
         ]));
+        prune_boat_photos();
 
         $_SESSION['admin_flash'] = $isEdit ? 'Boat updated successfully.' : 'New boat added successfully.';
         header('Location: /admin/boats.php');
@@ -200,7 +205,7 @@ include __DIR__ . '/includes/admin-header.php';
     </div>
 
     <div class="bg-white rounded-2xl border border-brand-navy/10 p-6 sm:p-8 space-y-5">
-      <h2 class="font-display text-lg font-semibold text-brand-ink">Content &amp; media</h2>
+      <h2 class="font-display text-lg font-semibold text-brand-ink">Description</h2>
       <div>
         <label for="description" class="block text-sm font-medium text-brand-navy/70 mb-1.5">Description</label>
         <textarea id="description" name="description" rows="4" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($boat['description']); ?></textarea>
@@ -209,14 +214,21 @@ include __DIR__ . '/includes/admin-header.php';
         <label for="features" class="block text-sm font-medium text-brand-navy/70 mb-1.5">Features <span class="text-brand-navy/40">(one per line)</span></label>
         <textarea id="features" name="features" rows="4" placeholder="Captain &amp; crew&#10;Snorkelling gear&#10;Bluetooth audio" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($boat['features']); ?></textarea>
       </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-brand-navy/10 p-6 sm:p-8 space-y-5" data-photos="<?php echo e(json_encode($photos)); ?>">
       <div>
-        <label for="image_url" class="block text-sm font-medium text-brand-navy/70 mb-1.5">Main image URL *</label>
-        <input id="image_url" name="image_url" type="url" required value="<?php echo e($boat['image_url']); ?>" placeholder="https://…" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua">
+        <h2 class="font-display text-lg font-semibold text-brand-ink">Photos</h2>
+        <p class="text-sm text-brand-navy/55">The first photo is the main one, shown in the boat list.</p>
       </div>
-      <div>
-        <label for="gallery" class="block text-sm font-medium text-brand-navy/70 mb-1.5">Gallery image URLs <span class="text-brand-navy/40">(one per line)</span></label>
-        <textarea id="gallery" name="gallery" rows="3" placeholder="https://…&#10;https://…" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($boat['gallery']); ?></textarea>
-      </div>
+      <ul class="photo-list" data-photo-list></ul>
+      <label class="photo-drop" data-photo-drop>
+        <input type="file" data-photo-input accept="image/*" multiple class="sr-only">
+        <span class="block text-sm font-medium text-brand-ink">Choose photos</span>
+        <span class="block text-xs text-brand-navy/55">or drag them here. You can pick several at once.</span>
+      </label>
+      <p data-photo-error role="alert" class="hidden text-red-600 text-sm"></p>
+      <noscript><p class="text-red-600 text-sm">Adding photos needs JavaScript switched on.</p></noscript>
     </div>
 
     <div class="bg-white rounded-2xl border border-brand-navy/10 p-6 sm:p-8 space-y-5">
@@ -246,4 +258,5 @@ include __DIR__ . '/includes/admin-header.php';
   </form>
 </div>
 
+<script src="<?php echo e(asset('/js/admin-photos.js')); ?>"></script>
 <?php include __DIR__ . '/includes/admin-footer.php'; ?>

@@ -7,7 +7,8 @@
  * the JSON fleet changed but the database was created before the change, so the
  * first-run seed no longer applies.
  *
- * Boats are fully replaced. Inquiries are preserved (their boat link is cleared
+ * Boats are fully replaced, except that uploaded photos and hand-added boats with
+ * uploaded photos are kept (see insert_charter_yachts()). Inquiries are preserved (their boat link is cleared
  * by the existing ON DELETE SET NULL rule); admin accounts are untouched.
  */
 require_once __DIR__ . '/includes/auth.php';
@@ -70,9 +71,10 @@ include __DIR__ . '/includes/admin-header.php';
     </dl>
 
     <div class="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl px-4 py-3 mb-6">
-      <p class="font-semibold mb-1">This replaces every boat.</p>
+      <p class="font-semibold mb-1">This resets the boats in the file.</p>
       <ul class="list-disc list-inside space-y-0.5 text-amber-700">
-        <li>All current boats are removed and re-created from the JSON.</li>
+        <li>Boats in the file are reset to what the file says, so text and price edits made here are lost.</li>
+        <li>Photos you uploaded are kept, and so are boats you added yourself with uploaded photos.</li>
         <li>Existing inquiries are kept (their boat link is cleared).</li>
         <li>Your admin login is unaffected.</li>
       </ul>
@@ -81,7 +83,7 @@ include __DIR__ . '/includes/admin-header.php';
     <?php if (!$jsonExists): ?>
     <p class="text-red-600 text-sm font-medium">charter_yachts.json was not found on the server. Upload it to the site root, then reload this page.</p>
     <?php else: ?>
-    <form method="post" data-confirm="Replace all boats with the <?php echo $jsonCount; ?> vessels from charter_yachts.json? This cannot be undone.">
+    <form method="post" data-confirm="Reset the boats to the <?php echo $jsonCount; ?> vessels from charter_yachts.json? Text and price edits made here are lost.">
       <?php echo csrf_field(); ?>
       <button type="submit" class="inline-flex items-center gap-2 bg-brand-gold hover:bg-brand-goldL text-brand-ink font-semibold px-6 py-3 rounded-full transition-colors duration-200 cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
