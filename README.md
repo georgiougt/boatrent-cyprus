@@ -42,7 +42,7 @@ Visit **http://localhost:8011/admin/login.php**
 
 From the dashboard you can:
 - View stats and recent inquiries
-- Add / edit / remove boats (`Boats` tab)
+- Add / edit / remove boats, with photo upload (`Boats` tab). Photos are stored in `uploads/boats/`, which is not in git
 - Read customer inquiries and set their status — New / Contacted / Closed / Spam (`Inquiries` tab). Likely spam is filed under Spam automatically and not emailed (rules in `includes/spam.php`)
 - Moderate guest video reels and pick which ones run on the homepage (`Reels` tab)
 

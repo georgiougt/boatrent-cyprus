@@ -9,6 +9,10 @@
 /uploads/reels/*
 !/uploads/reels/.gitkeep
 
+# Boat photos uploaded in the admin
+/uploads/boats/*
+!/uploads/boats/.gitkeep
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
