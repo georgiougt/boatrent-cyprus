@@ -10,12 +10,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_check()) {
     $action = $_POST['action'] ?? '';
     $iid = (int) ($_POST['id'] ?? 0);
     if ($iid && $action === 'status') {
-        $new = in_array($_POST['status'] ?? '', ['new', 'contacted', 'closed'], true) ? $_POST['status'] : 'new';
+        $new = in_array($_POST['status'] ?? '', ['new', 'contacted', 'closed', 'spam'], true) ? $_POST['status'] : 'new';
         $pdo->prepare('UPDATE inquiries SET status = ? WHERE id = ?')->execute([$new, $iid]);
         $_SESSION['admin_flash'] = 'Inquiry marked as ' . $new . '.';
     } elseif ($iid && $action === 'delete') {
         $pdo->prepare('DELETE FROM inquiries WHERE id = ?')->execute([$iid]);
         $_SESSION['admin_flash'] = 'Inquiry deleted.';
+    } elseif ($action === 'delete-spam') {
+        $n = $pdo->exec("DELETE FROM inquiries WHERE status = 'spam'");
+        $_SESSION['admin_flash'] = $n . ' spam ' . ($n === 1 ? 'message' : 'messages') . ' deleted.';
     }
     header('Location: /admin/inquiries.php' . (!empty($_POST['filter']) ? '?status=' . urlencode($_POST['filter']) : ''));
     exit;
@@ -25,13 +28,13 @@ $flash = $_SESSION['admin_flash'] ?? null;
 unset($_SESSION['admin_flash']);
 
 $filter = $_GET['status'] ?? 'all';
-$valid = ['all', 'new', 'contacted', 'closed'];
+$valid = ['all', 'new', 'contacted', 'closed', 'spam'];
 if (!in_array($filter, $valid, true)) {
     $filter = 'all';
 }
 
 if ($filter === 'all') {
-    $inquiries = $pdo->query('SELECT * FROM inquiries ORDER BY created_at DESC')->fetchAll();
+    $inquiries = $pdo->query("SELECT * FROM inquiries WHERE status<>'spam' ORDER BY created_at DESC")->fetchAll();
 } else {
     $stmt = $pdo->prepare('SELECT * FROM inquiries WHERE status = ? ORDER BY created_at DESC');
     $stmt->execute([$filter]);
@@ -39,10 +42,11 @@ if ($filter === 'all') {
 }
 
 $counts = [
-    'all'       => (int) $pdo->query('SELECT COUNT(*) FROM inquiries')->fetchColumn(),
+    'all'       => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status<>'spam'")->fetchColumn(),
     'new'       => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status='new'")->fetchColumn(),
     'contacted' => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status='contacted'")->fetchColumn(),
     'closed'    => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status='closed'")->fetchColumn(),
+    'spam'      => (int) $pdo->query("SELECT COUNT(*) FROM inquiries WHERE status='spam'")->fetchColumn(),
 ];
 
 include __DIR__ . '/includes/admin-header.php';
@@ -58,7 +62,7 @@ include __DIR__ . '/includes/admin-header.php';
 <!-- Filter tabs -->
 <div class="flex flex-wrap gap-2 mb-6">
   <?php
-  $tabs = ['all' => 'All', 'new' => 'New', 'contacted' => 'Contacted', 'closed' => 'Closed'];
+  $tabs = ['all' => 'All', 'new' => 'New', 'contacted' => 'Contacted', 'closed' => 'Closed', 'spam' => 'Spam'];
   foreach ($tabs as $key => $label):
     $active = $filter === $key;
   ?>
@@ -69,10 +73,22 @@ include __DIR__ . '/includes/admin-header.php';
   <?php endforeach; ?>
 </div>
 
+<?php if ($filter === 'spam' && $inquiries): ?>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-sm text-brand-navy/55">These were not emailed to you. If one is a real customer, set it to New.</p>
+  <form method="post" data-confirm="Delete all spam messages permanently?">
+    <?php echo csrf_field(); ?>
+    <input type="hidden" name="action" value="delete-spam">
+    <input type="hidden" name="filter" value="spam">
+    <button type="submit" class="inline-flex items-center justify-center gap-1.5 text-sm text-brand-navy/55 hover:text-red-600 border border-brand-navy/10 hover:border-red-200 hover:bg-red-50 rounded-lg px-3 py-2 transition-colors duration-200 cursor-pointer">Delete all spam</button>
+  </form>
+</div>
+<?php endif; ?>
+
 <?php if ($inquiries): ?>
 <div class="space-y-4">
   <?php foreach ($inquiries as $inq):
-    $badge = ['new' => 'bg-brand-gold/20 text-brand-gold', 'contacted' => 'bg-blue-100 text-blue-700', 'closed' => 'bg-brand-navy/10 text-brand-navy/60'][$inq['status']] ?? '';
+    $badge = ['new' => 'bg-brand-gold/20 text-brand-gold', 'contacted' => 'bg-blue-100 text-blue-700', 'closed' => 'bg-brand-navy/10 text-brand-navy/60', 'spam' => 'bg-red-50 text-red-600'][$inq['status']] ?? '';
   ?>
   <div id="inq-<?php echo (int) $inq['id']; ?>" class="bg-white rounded-2xl border border-brand-navy/10 p-5 sm:p-6">
     <div class="flex flex-col sm:flex-row sm:items-start gap-4">
@@ -130,6 +146,7 @@ include __DIR__ . '/includes/admin-header.php';
             <option value="new" <?php echo $inq['status'] === 'new' ? 'selected' : ''; ?>>New</option>
             <option value="contacted" <?php echo $inq['status'] === 'contacted' ? 'selected' : ''; ?>>Contacted</option>
             <option value="closed" <?php echo $inq['status'] === 'closed' ? 'selected' : ''; ?>>Closed</option>
+            <option value="spam" <?php echo $inq['status'] === 'spam' ? 'selected' : ''; ?>>Spam</option>
           </select>
         </form>
         <form method="post" data-confirm="Delete this inquiry permanently?">

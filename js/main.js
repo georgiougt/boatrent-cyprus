@@ -333,6 +333,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  /* ---------------- Spam check: show the server a person used the form ---------------- */
+  document.querySelectorAll('[data-form-used]').forEach(field => {
+    const form = field.form;
+    const mark = () => { field.value = form.elements.form_time.value; };
+    ['pointerdown', 'keydown', 'input', 'submit'].forEach(type => form.addEventListener(type, mark, true));
+  });
+
   /* ---------------- Date inputs: min today ---------------- */
   const today = new Date().toISOString().split('T')[0];
   document.querySelectorAll('input[type="date"]').forEach(d => {

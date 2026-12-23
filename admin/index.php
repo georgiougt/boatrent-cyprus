@@ -4,7 +4,7 @@ require_admin();
 $adminTitle = 'Dashboard';
 
 $pdo = db();
-$recent = $pdo->query("SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 6")->fetchAll();
+$recent = $pdo->query("SELECT * FROM inquiries WHERE status<>'spam' ORDER BY created_at DESC LIMIT 6")->fetchAll();
 $topCities = $pdo->query("
     SELECT c.name, COUNT(b.id) AS cnt
     FROM cities c LEFT JOIN boats b ON b.city_id = c.id AND b.status='active'

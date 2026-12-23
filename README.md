@@ -43,7 +43,7 @@ Visit **http://localhost:8011/admin/login.php**
 From the dashboard you can:
 - View stats and recent inquiries
 - Add / edit / remove boats (`Boats` tab)
-- Read customer inquiries and set their status — New / Contacted / Closed (`Inquiries` tab)
+- Read customer inquiries and set their status — New / Contacted / Closed / Spam (`Inquiries` tab). Likely spam is filed under Spam automatically and not emailed (rules in `includes/spam.php`)
 - Moderate guest video reels and pick which ones run on the homepage (`Reels` tab)
 
 > Change the default password before deploying: it's seeded in `includes/db.php` (`init_schema`). Update the row in the `admins` table with a new `password_hash(...)` value.
