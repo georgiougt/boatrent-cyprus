@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/spam.php';
+require_once __DIR__ . '/includes/inquiry.php';
+require_once __DIR__ . '/includes/mailer.php';
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -8,108 +10,135 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$boatId = isset($_POST['boat_id']) && $_POST['boat_id'] !== '' ? (int) $_POST['boat_id'] : null;
+$in   = inquiry_input($_POST);
+$slug = inquiry_text($_POST, 'boat_slug', 120);
 
 // Resolve the boat once — used for the clean redirect and the dashboard label.
-$inquiryBoat = $boatId ? get_boat($boatId) : null;
-$redirect = $inquiryBoat ? '/boat/' . $inquiryBoat['slug'] : '/contact';
+// Import Fleet gives every boat a new ID, so a page opened before an import
+// still sends the old one: the slug finds the same boat again.
+$inquiryBoat = null;
+try {
+    $inquiryBoat = get_boat((int) inquiry_text($_POST, 'boat_id', 20))
+        ?? ($slug !== '' ? get_boat_by_slug($slug) : null);
+} catch (Throwable $e) {
+    error_log('submit-inquiry: boat lookup failed: ' . $e->getMessage());
+}
+$onBoatPage = $inquiryBoat && $inquiryBoat['status'] === 'active';
+$redirect   = ($onBoatPage ? '/boat/' . $inquiryBoat['slug'] : '/contact') . '#inquiry';
 
-if (!csrf_check()) {
-    $_SESSION['flash_error'] = 'Your session expired. Please try again.';
+/** Send the guest back to the form with a message and everything they typed. */
+$sendBack = function (string $error) use ($in, $redirect): void {
+    $_SESSION['flash_error']   = $error;
+    $_SESSION['old']           = $in;
+    $_SESSION['inquiry_retry'] = true;   // a quick second try is not a bot (see spam_score())
     header('Location: ' . $redirect);
     exit;
+};
+
+if (!csrf_check()) {
+    $sendBack('The page was open for a long time, so your inquiry was not sent yet. Your details are still here — please check them and send again.');
 }
 
 // Honeypot — real people leave this hidden field empty. Pretend it worked so
 // bots get no signal to adapt to.
-if (trim($_POST['website'] ?? '') !== '') {
+if (inquiry_text($_POST, 'website', 200) !== '') {
     $_SESSION['flash_success'] = 'Thanks! Your inquiry is in — our team will get back to you shortly.';
-    header('Location: ' . $redirect . '#inquiry');
+    header('Location: ' . $redirect);
     exit;
 }
 
-// No more than 5 inquiries per IP per hour — plenty for a real guest.
-if (rate_limit_hit('inquiry', $_SERVER['REMOTE_ADDR'] ?? 'unknown', 5, 3600)) {
-    $_SESSION['flash_error'] = 'You\'ve sent us several inquiries already — please try again in an hour, or email us directly.';
-    header('Location: ' . $redirect . '#inquiry');
-    exit;
+$error = inquiry_error($in, $inquiryBoat);
+if ($error !== '') {
+    $sendBack($error);
 }
 
-$name      = trim($_POST['name'] ?? '');
-$email     = trim($_POST['email'] ?? '');
-$phone     = trim($_POST['phone'] ?? '');
-$dial_code = trim($_POST['dial_code'] ?? '');
-$city      = trim($_POST['city'] ?? '');
-$from    = trim($_POST['date_from'] ?? '');
-$to      = trim($_POST['date_to'] ?? '');
-$guests  = isset($_POST['guests']) && $_POST['guests'] !== '' ? (int) $_POST['guests'] : null;
-$message = trim($_POST['message'] ?? '');
-
-// Server-side validation
-$errors = [];
-if ($name === '')  $errors[] = 'name';
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'email';
-
-if ($errors) {
-    $_SESSION['flash_error'] = 'Please add your name and a valid email so we can reply.';
-    $_SESSION['old'] = compact('name', 'email', 'phone', 'dial_code', 'city', 'from', 'to', 'guests', 'message');
-    header('Location: ' . $redirect . '#inquiry');
-    exit;
+// No more than 5 inquiries per IP per hour — plenty for a real guest. Counted
+// after validation, so correcting a mistake doesn't use up the allowance.
+$limited = false;
+try {
+    $limited = rate_limit_hit('inquiry', $_SERVER['REMOTE_ADDR'] ?? 'unknown', 5, 3600);
+} catch (Throwable $e) {
+    error_log('submit-inquiry: rate limit check failed: ' . $e->getMessage());
+}
+if ($limited) {
+    $sendBack('You\'ve sent us several inquiries already — please try again in an hour, or email us at ' . business()['email'] . '.');
 }
 
-// Prefix the country dial code to the number for storage (only if a number was given).
-if ($phone !== '' && $dial_code !== '') {
-    $phone = $dial_code . ' ' . $phone;
-}
+$phone = inquiry_phone($in['dial_code'], $in['phone']);
+$city  = $in['city'];
 
 // Boat details for the dashboard (already fetched above)
 $boatName = null;
 if ($inquiryBoat) {
     $boatName = $inquiryBoat['name'];
-    if (!$city) {
+    if ($city === '') {
         $city = $inquiryBoat['city_name'];
     }
+} elseif (preg_match('/^[a-z0-9-]+$/', $slug)) {
+    // The boat was removed while the guest had its page open. Keep what they asked for.
+    $boatName = ucwords(str_replace('-', ' ', $slug)) . ' (no longer listed)';
 }
 
-// Likely spam is kept, but filed under "Spam" in the admin and not emailed.
-$isSpam = spam_score($_POST, compact('name', 'email', 'phone', 'message')) >= SPAM_THRESHOLD;
+// Likely spam is kept, but filed under "Spam" in the admin.
+$score = 0;
+try {
+    $score = spam_score($_POST, [
+        'name' => $in['name'], 'email' => $in['email'], 'phone' => $phone, 'message' => $in['message'],
+    ], !empty($_SESSION['inquiry_retry']));
+} catch (Throwable $e) {
+    error_log('submit-inquiry: spam check failed: ' . $e->getMessage());
+}
+$isSpam = $score >= SPAM_THRESHOLD;
 
-$stmt = db()->prepare("
-    INSERT INTO inquiries (boat_id, boat_name, name, email, phone, city, date_from, date_to, guests, message, status)
-    VALUES (:boat_id, :boat_name, :name, :email, :phone, :city, :date_from, :date_to, :guests, :message, :status)
-");
-$stmt->execute([
-    ':boat_id'   => $boatId,
-    ':boat_name' => $boatName,
-    ':name'      => $name,
-    ':email'     => $email,
-    ':phone'     => $phone,
-    ':city'      => $city,
-    ':date_from' => $from,
-    ':date_to'   => $to,
-    ':guests'    => $guests,
-    ':message'   => $message,
-    ':status'    => $isSpam ? 'spam' : 'new',
-]);
+$saved = false;
+try {
+    $stmt = db()->prepare("
+        INSERT INTO inquiries (boat_id, boat_name, name, email, phone, city, date_from, date_to, guests, message, status)
+        VALUES (:boat_id, :boat_name, :name, :email, :phone, :city, :date_from, :date_to, :guests, :message, :status)
+    ");
+    $saved = $stmt->execute([
+        ':boat_id'   => $inquiryBoat ? (int) $inquiryBoat['id'] : null,
+        ':boat_name' => $boatName,
+        ':name'      => $in['name'],
+        ':email'     => $in['email'],
+        ':phone'     => $phone,
+        ':city'      => $city,
+        ':date_from' => $in['from'],
+        ':date_to'   => $in['to'],
+        ':guests'    => $in['guests'],
+        ':message'   => $in['message'],
+        ':status'    => $isSpam ? 'spam' : 'new',
+    ]);
+} catch (Throwable $e) {
+    error_log('submit-inquiry: could not save the inquiry: ' . $e->getMessage());
+}
 
-// Copy the inquiry to the business inbox. It is already saved above, so a
-// failed send only gets logged — the guest still sees their success message.
-if (!$isSpam) {
-    require_once __DIR__ . '/includes/mailer.php';
-    notify_new_inquiry([
-        'name'      => $name,
-        'email'     => $email,
+// Copy the inquiry to the business inbox. Borderline messages go too, marked
+// "[Possible spam]", because some are real guests. Only obvious spam is silent.
+$emailed = false;
+if ($score < SPAM_CERTAIN) {
+    $emailed = notify_new_inquiry([
+        'name'      => $in['name'],
+        'email'     => $in['email'],
         'phone'     => $phone,
         'boat_name' => $boatName,
         'city'      => $city,
-        'date_from' => $from,
-        'date_to'   => $to,
-        'guests'    => $guests,
-        'message'   => $message,
-    ]);
+        'date_from' => $in['from'],
+        'date_to'   => $in['to'],
+        'guests'    => $in['guests'],
+        'message'   => $in['message'],
+    ], $isSpam, $saved);
+}
+
+// Never tell a guest it worked when the inquiry reached neither place.
+if (!$saved && !$emailed) {
+    $sendBack('Sorry, something went wrong on our side and your inquiry was not sent. Please try again, or email us at ' . business()['email'] . '.');
+}
+
+if (!$isSpam) {
     $_SESSION['ga_lead'] = true;   // footer.php reports this to GA4 as a generate_lead event
 }
-$_SESSION['flash_success'] = 'Thanks ' . $name . '! Your inquiry is in — our team will get back to you shortly.';
-unset($_SESSION['old']);
-header('Location: ' . $redirect . '#inquiry');
+$_SESSION['flash_success'] = 'Thanks ' . $in['name'] . '! Your inquiry is in — our team will get back to you shortly.';
+unset($_SESSION['old'], $_SESSION['inquiry_retry']);
+header('Location: ' . $redirect);
 exit;

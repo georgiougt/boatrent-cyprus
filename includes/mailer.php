@@ -62,15 +62,27 @@ function notify_business(string $subject, string $body, ?string $replyTo = null,
     return $sent;
 }
 
-/** Email the business a new inquiry, laid out for reading on a phone. */
-function notify_new_inquiry(array $inq): bool
+/**
+ * Email the business a new inquiry, laid out for reading on a phone.
+ * $possibleSpam marks a borderline message; $saved is false when the inquiry
+ * could not be stored, so this email is the only copy.
+ */
+function notify_new_inquiry(array $inq, bool $possibleSpam = false, bool $saved = true): bool
 {
     $lines = [
         'New inquiry from the website',
         '',
+    ];
+    if ($possibleSpam) {
+        array_push($lines, 'This looks like it could be spam, so it is under "Spam" in the dashboard.', 'If it is a real customer, set it to New there.', '');
+    }
+    if (!$saved) {
+        array_push($lines, 'WARNING: this could not be saved to the dashboard. This email is the only copy.', '');
+    }
+    array_push($lines,
         'Name:    ' . $inq['name'],
         'Email:   ' . $inq['email'],
-    ];
+    );
     if (!empty($inq['phone']))     $lines[] = 'Phone:   ' . $inq['phone'];
     if (!empty($inq['boat_name'])) $lines[] = 'Boat:    ' . $inq['boat_name'];
     if (!empty($inq['city']))      $lines[] = 'Where:   ' . $inq['city'];
@@ -87,7 +99,7 @@ function notify_new_inquiry(array $inq): bool
     $lines[] = 'Reply to this email to answer ' . $inq['name'] . ' directly.';
     $lines[] = 'All inquiries: ' . base_url() . '/admin/inquiries.php';
 
-    $subject = 'New inquiry: ' . $inq['name'] . (!empty($inq['boat_name']) ? ' — ' . $inq['boat_name'] : '');
+    $subject = ($possibleSpam ? '[Possible spam] ' : '') . 'New inquiry: ' . $inq['name'] . (!empty($inq['boat_name']) ? ' — ' . $inq['boat_name'] : '');
 
     return notify_business($subject, implode("\n", $lines), $inq['email'], $inq['name']);
 }

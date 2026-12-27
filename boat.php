@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/spam.php';
+require_once __DIR__ . '/includes/inquiry.php';
 session_start();
 
 // Prefer clean slug routing (/boat/{slug}); fall back to ?id= for internal/admin links.
@@ -32,8 +33,8 @@ $ogType = 'product';
 
 $boatUrl = base_url() . '/boat/' . $boat['slug'];
 $canonical = $boatUrl;
-// Prefer the day rate for schema.org; fall back to any number in the headline label.
-$offerPrice = (int) $boat['price_day'] ?: (int) cy_price_num($boat['price_label'] ?? '');
+// Same price and unit as the page shows; no offer at all for "Upon Request" boats.
+$offer = boat_offer($boat);
 $structuredData = [
     '@context' => 'https://schema.org',
     '@type'    => 'Product',
@@ -42,20 +43,22 @@ $structuredData = [
     'image'    => $boat['image_url'],
     'category' => $boat['type'],
     'brand'    => ['@type' => 'Brand', 'name' => 'BoatRent Cyprus'],
-    'offers'   => [
+];
+if ($offer) {
+    $structuredData['offers'] = [
         '@type'         => 'Offer',
-        'price'         => (string) $offerPrice,
+        'price'         => (string) $offer['price'],
         'priceCurrency' => 'EUR',
         'availability'  => 'https://schema.org/InStock',
         'url'           => $boatUrl,
         'priceSpecification' => [
             '@type' => 'UnitPriceSpecification',
-            'price' => (string) $offerPrice,
+            'price' => (string) $offer['price'],
             'priceCurrency' => 'EUR',
-            'unitText' => !empty($boat['price_day']) ? 'per day' : 'per charter',
+            'unitText' => $offer['unit'],
         ],
-    ],
-];
+    ];
+}
 
 $features = json_arr($boat['features']);
 $gallery  = json_arr($boat['gallery']);
@@ -195,6 +198,15 @@ echo json_ld([
     <aside class="lg:col-span-1">
       <div id="inquiry" class="lg:sticky lg:top-28 reveal-right">
         <div class="bg-white rounded-2xl border border-brand-navy/10 shadow-lg p-6">
+          <?php if ($flashSuccess): ?>
+          <div class="mb-4 bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl px-4 py-3 flex items-start gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span><?php echo e($flashSuccess); ?></span>
+          </div>
+          <?php endif; ?>
+          <?php if ($flashError): ?>
+          <div class="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3"><?php echo e($flashError); ?></div>
+          <?php endif; ?>
           <p class="font-display text-3xl font-bold text-brand-ink leading-tight"><?php echo e(boat_price_label($boat)); ?></p>
           <?php
           $pricing = json_arr($boat['pricing'] ?? '');
@@ -212,16 +224,6 @@ echo json_ld([
           <p class="text-[11px] leading-snug text-brand-navy/45 mb-4"><?php echo e($boat['price_note']); ?></p>
           <?php endif; ?>
 
-          <?php if ($flashSuccess): ?>
-          <div class="mb-4 bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl px-4 py-3 flex items-start gap-2">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span><?php echo e($flashSuccess); ?></span>
-          </div>
-          <?php endif; ?>
-          <?php if ($flashError): ?>
-          <div class="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3"><?php echo e($flashError); ?></div>
-          <?php endif; ?>
-
           <h2 class="font-display text-lg font-semibold text-brand-ink mb-1">Request this boat</h2>
           <p class="text-brand-navy/55 text-sm mb-5">Send your details — no payment now. We confirm availability and reply fast.</p>
 
@@ -229,6 +231,7 @@ echo json_ld([
             <?php echo csrf_field(); ?>
             <?php echo spam_fields(); ?>
             <input type="hidden" name="boat_id" value="<?php echo (int) $boat['id']; ?>">
+            <input type="hidden" name="boat_slug" value="<?php echo e($boat['slug']); ?>">
             <input type="hidden" name="city" value="<?php echo e($boat['city_name']); ?>">
 
             <div>
@@ -254,16 +257,17 @@ echo json_ld([
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label for="date_from" class="block text-xs font-medium text-brand-navy/60 mb-1">From</label>
-                <input id="date_from" name="date_from" type="date" value="<?php echo e($old['from'] ?? ''); ?>" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua cursor-pointer">
+                <input id="date_from" name="date_from" type="date" min="<?php echo cyprus_today(); ?>" value="<?php echo e($old['from'] ?? ''); ?>" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua cursor-pointer">
               </div>
               <div>
                 <label for="date_to" class="block text-xs font-medium text-brand-navy/60 mb-1">To</label>
-                <input id="date_to" name="date_to" type="date" value="<?php echo e($old['to'] ?? ''); ?>" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua cursor-pointer">
+                <input id="date_to" name="date_to" type="date" min="<?php echo cyprus_today(); ?>" value="<?php echo e($old['to'] ?? ''); ?>" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua cursor-pointer">
               </div>
             </div>
             <div>
               <label for="guests" class="block text-xs font-medium text-brand-navy/60 mb-1">Guests</label>
               <select id="guests" name="guests" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua cursor-pointer">
+                <option value="">Select</option>
                 <?php for ($i = 1; $i <= (int) $boat['capacity']; $i++): ?>
                 <option value="<?php echo $i; ?>" <?php echo (string) ($old['guests'] ?? '') === (string) $i ? 'selected' : ''; ?>><?php echo $i; ?> <?php echo $i === 1 ? 'guest' : 'guests'; ?></option>
                 <?php endfor; ?>
@@ -271,7 +275,7 @@ echo json_ld([
             </div>
             <div>
               <label for="message" class="block text-xs font-medium text-brand-navy/60 mb-1">Message <span class="text-brand-navy/40">(optional)</span></label>
-              <textarea id="message" name="message" rows="3" placeholder="Tell us about your plans…" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($old['message'] ?? ''); ?></textarea>
+              <textarea id="message" name="message" rows="3" maxlength="<?php echo INQUIRY_MAX_MESSAGE; ?>" placeholder="Tell us about your plans…" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($old['message'] ?? ''); ?></textarea>
             </div>
             <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-brand-gold hover:bg-brand-goldL text-brand-ink font-semibold px-6 py-3.5 rounded-full transition-colors duration-200 cursor-pointer">
               Send Inquiry

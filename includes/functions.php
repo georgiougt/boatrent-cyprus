@@ -109,6 +109,29 @@ function boat_price_label(array $boat): string
     return 'On request';
 }
 
+/**
+ * The headline price as a number and its unit, for schema.org — always what the
+ * page itself shows. Null when there is no price ("Upon Request").
+ */
+function boat_offer(array $boat): ?array
+{
+    $label = boat_price_label($boat);
+    $price = (int) cy_price_num($label);
+    if ($price <= 0) {
+        return null;
+    }
+    if (preg_match('~/\s*([a-z0-9 ]+)~i', $label, $m)) {
+        return ['price' => $price, 'unit' => 'per ' . strtolower(trim($m[1]))];
+    }
+    // No unit in the label ("From €600"): name the rate it was taken from.
+    foreach (json_arr($boat['pricing'] ?? '') as $key => $value) {
+        if (is_string($value) && (int) cy_price_num($value) === $price) {
+            return ['price' => $price, 'unit' => 'per ' . preg_replace('/\s+/', ' ', strtolower(pricing_row_label((string) $key)))];
+        }
+    }
+    return ['price' => $price, 'unit' => 'per charter'];
+}
+
 /** Human labels for the detailedPricing keys stored on a boat. */
 function pricing_row_label(string $key): string
 {

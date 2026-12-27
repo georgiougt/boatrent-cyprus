@@ -139,11 +139,10 @@ include __DIR__ . '/includes/header.php';
 
 <!-- STATS -->
 <section class="bg-brand-sand pt-6 pb-14 px-6">
-  <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center reveal-stagger">
+  <div class="max-w-5xl mx-auto grid grid-cols-3 gap-6 text-center reveal-stagger">
     <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="<?php echo $totalBoats; ?>">0</span></p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Vessels Listed</p></div>
     <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="6">0</span></p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Coastal Towns</p></div>
-    <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="1800">0</span>+</p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Guests Sailed</p></div>
-    <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="4">0</span>.9</p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Avg. Rating</p></div>
+    <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="<?php echo count(get_routes()); ?>">0</span></p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Sailing Routes</p></div>
   </div>
 </section>
 
@@ -247,36 +246,7 @@ include __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<?php section_wave('#E7F7FA', '#0D1A33'); // ink -> sand ?>
-
-<!-- TESTIMONIALS -->
-<section class="bg-brand-sand py-20 px-6">
-  <div class="max-w-7xl mx-auto">
-    <div class="reveal text-center max-w-2xl mx-auto mb-14">
-      <p class="text-brand-aquaD font-semibold uppercase tracking-[0.3em] text-xs mb-3">Happy crews</p>
-      <h2 class="font-display text-4xl sm:text-5xl font-bold text-brand-ink">What Guests Say</h2>
-    </div>
-    <div class="grid md:grid-cols-3 gap-7 reveal-stagger">
-      <?php
-      $reviews = [
-        ['Hannah & James', 'UK', 'Booked the Azure Princess for our anniversary. The whole thing was handled in a day — flawless from inquiry to sunset on deck.'],
-        ['Marios K.', 'Cyprus', 'Used BoatRent to find a speedboat in Ayia Napa. Easy to compare options and the operator was exactly as described.'],
-        ['Lena S.', 'Germany', 'A catamaran day from Latsi to the Blue Lagoon. Smooth communication and a boat that matched the photos perfectly.'],
-      ];
-      foreach ($reviews as $r): ?>
-      <div class="bg-white rounded-2xl p-8 border border-brand-navy/10 shadow-sm">
-        <div class="flex gap-1 mb-4 text-brand-gold" aria-label="5 out of 5 stars">
-          <?php for ($i = 0; $i < 5; $i++): ?><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.52 4.67a1 1 0 00.95.69h4.91c.97 0 1.37 1.24.59 1.81l-3.98 2.89a1 1 0 00-.36 1.12l1.51 4.67c.3.92-.75 1.69-1.53 1.12l-3.98-2.89a1 1 0 00-1.18 0l-3.97 2.89c-.79.57-1.84-.2-1.54-1.12l1.52-4.67a1 1 0 00-.36-1.12L1.58 10.8c-.78-.57-.38-1.81.59-1.81h4.91a1 1 0 00.95-.69L9.05 2.93z"/></svg><?php endfor; ?>
-        </div>
-        <p class="text-brand-navy/75 leading-relaxed mb-6">&ldquo;<?php echo e($r[2]); ?>&rdquo;</p>
-        <p class="font-display font-semibold text-brand-ink"><?php echo e($r[0]); ?> <span class="text-brand-navy/50 font-body font-normal text-sm">&middot; <?php echo e($r[1]); ?></span></p>
-      </div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-
-<?php section_wave('#ffffff', '#E7F7FA'); // sand -> white ?>
+<?php section_wave('#ffffff', '#0D1A33'); // ink -> white ?>
 
 <!-- FAQ -->
 <section class="bg-white py-20 px-6">

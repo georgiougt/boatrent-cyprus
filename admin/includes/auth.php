@@ -83,6 +83,21 @@ function apply_admin_password_reset(): void
     @unlink($file);
 }
 
+/**
+ * True if $hash is the hash of a published password. Checked against the stored
+ * hash, not the typed text: bcrypt ignores everything after a NUL byte, so
+ * "admin123" plus NUL plus anything would otherwise get past a text comparison.
+ */
+function is_banned_password_hash(string $hash): bool
+{
+    foreach (ADMIN_BANNED_PASSWORDS as $banned) {
+        if (password_verify($banned, $hash)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function attempt_login(string $username, string $password): bool
 {
     $ip = login_client_ip();
@@ -94,8 +109,9 @@ function attempt_login(string $username, string $password): bool
     $stmt->execute([$username]);
     $admin = $stmt->fetch();
     $ok = $admin
+        && strpos($password, "\0") === false
         && password_verify($password, $admin['password_hash'])
-        && !in_array($password, ADMIN_BANNED_PASSWORDS, true);
+        && !is_banned_password_hash($admin['password_hash']);
 
     if (!$ok) {
         rate_limit_hit('login', $ip, LOGIN_MAX_FAILURES, LOGIN_WINDOW);
@@ -121,6 +137,9 @@ function change_admin_password(string $current, string $new, string $confirm): s
     }
     if (strlen($new) < ADMIN_MIN_PASSWORD) {
         return 'The new password must be at least ' . ADMIN_MIN_PASSWORD . ' characters.';
+    }
+    if (strpos($new, "\0") !== false) {
+        return 'The new password contains a character that is not allowed.';
     }
     if (in_array(strtolower($new), ADMIN_BANNED_PASSWORDS, true)) {
         return 'That password is too easy to guess.';
