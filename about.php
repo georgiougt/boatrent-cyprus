@@ -32,11 +32,10 @@ include __DIR__ . '/includes/header.php';
 </section>
 
 <section class="bg-white py-16 px-6 border-y border-brand-navy/10">
-  <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center reveal-stagger">
+  <div class="max-w-5xl mx-auto grid grid-cols-3 gap-6 text-center reveal-stagger">
     <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="<?php echo $totalBoats; ?>">0</span></p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Vessels</p></div>
     <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="6">0</span></p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Towns</p></div>
     <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="20">0</span>+</p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Partner Operators</p></div>
-    <div><p class="font-display text-4xl font-bold text-brand-ink"><span class="counter" data-target="1800">0</span>+</p><p class="text-brand-navy/60 text-xs uppercase tracking-wide mt-1">Guests Sailed</p></div>
   </div>
 </section>
 
