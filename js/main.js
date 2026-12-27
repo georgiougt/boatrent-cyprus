@@ -345,6 +345,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[type="date"]').forEach(d => {
     if (!d.getAttribute('min')) d.setAttribute('min', today);
   });
+  // "To" can't be earlier than "From".
+  const dateFrom = document.getElementById('date_from');
+  const dateTo = document.getElementById('date_to');
+  if (dateFrom && dateTo) {
+    const firstDay = dateFrom.min;
+    const syncTo = () => { dateTo.min = dateFrom.value > firstDay ? dateFrom.value : firstDay; };
+    dateFrom.addEventListener('change', syncTo);
+    syncTo();
+  }
 
 
   /* ---------------- Analytics consent banner ---------------- */

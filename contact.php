@@ -2,6 +2,7 @@
 $pageTitle = 'Contact';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/spam.php';
+require_once __DIR__ . '/includes/inquiry.php';
 session_start();
 
 $flashSuccess = $_SESSION['flash_success'] ?? null;
@@ -53,7 +54,7 @@ include __DIR__ . '/includes/header.php';
     </div>
 
     <div class="lg:col-span-3 reveal-right">
-      <div class="bg-white rounded-2xl border border-brand-navy/10 shadow-sm p-8 sm:p-10">
+      <div id="inquiry" class="bg-white rounded-2xl border border-brand-navy/10 shadow-sm p-8 sm:p-10">
         <?php if ($flashSuccess): ?>
         <div class="mb-6 bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl px-4 py-3 flex items-start gap-2">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -108,7 +109,7 @@ include __DIR__ . '/includes/header.php';
           </div>
           <div class="sm:col-span-2">
             <label for="message" class="block text-sm font-medium text-brand-navy/70 mb-1.5">Message</label>
-            <textarea id="message" name="message" rows="5" required placeholder="How can we help?" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($old['message'] ?? ($prefillSubject ? $prefillSubject . ': ' : '')); ?></textarea>
+            <textarea id="message" name="message" rows="5" maxlength="<?php echo INQUIRY_MAX_MESSAGE; ?>" required placeholder="How can we help?" class="w-full bg-brand-sand border border-brand-navy/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-aqua resize-none"><?php echo e($old['message'] ?? ($prefillSubject ? $prefillSubject . ': ' : '')); ?></textarea>
             <p data-error-for="message" class="hidden text-red-600 text-xs mt-1">Please enter a message.</p>
           </div>
           <div class="sm:col-span-2">
@@ -124,9 +125,13 @@ include __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<section class="bg-white">
-  <div class="reveal w-full h-[400px]">
-    <iframe src="https://www.google.com/maps?q=Limassol+Marina,Cyprus&output=embed" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="BoatRent Cyprus location — Limassol Marina"></iframe>
+<!-- A plain link, not an embedded map: an embed would contact Google before the
+     visitor agrees to anything, which the privacy and cookie pages rule out. -->
+<section class="bg-white py-16 px-6">
+  <div class="max-w-4xl mx-auto text-center reveal">
+    <h2 class="font-display text-2xl sm:text-3xl font-semibold text-brand-ink mb-3">Find us at Limassol Marina</h2>
+    <p class="text-brand-navy/65 text-sm mb-8">The map opens on Google Maps in a new tab.</p>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=Limassol+Marina%2C+Cyprus" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-brand-gold hover:bg-brand-goldL text-brand-ink font-semibold px-6 py-3 rounded-full transition-colors duration-200 cursor-pointer">Open the map</a>
   </div>
 </section>
 

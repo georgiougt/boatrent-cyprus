@@ -38,15 +38,19 @@ While on a Hostinger temporary `*.hostingersite.com` domain, every page is autom
 Visit **http://localhost:8011/admin/login.php**
 
 - **Username:** `admin`
-- **Password:** `admin123`
+- **Password:** there is no default. A new database gets a random password nobody knows. Set your own (12+ characters) by creating a one-time reset file, then open the login page:
+
+  ```bash
+  read -rs -p "New password: " PW && PW="$PW" php -r 'echo password_hash(getenv("PW"), PASSWORD_DEFAULT);' > data/admin-password.hash; unset PW
+  ```
+
+  The site applies the file and deletes it. On the live server, upload the same file to `data/`. After that, change the password under the admin's account page.
 
 From the dashboard you can:
 - View stats and recent inquiries
 - Add / edit / remove boats, with photo upload (`Boats` tab). Photos are stored in `uploads/boats/`, which is not in git
-- Read customer inquiries and set their status — New / Contacted / Closed / Spam (`Inquiries` tab). Likely spam is filed under Spam automatically and not emailed (rules in `includes/spam.php`)
+- Read customer inquiries and set their status — New / Contacted / Closed / Spam (`Inquiries` tab). Likely spam is filed under Spam automatically. Doubtful messages are still emailed, marked `[Possible spam]`; obvious spam is not (rules in `includes/spam.php`)
 - Moderate guest video reels and pick which ones run on the homepage (`Reels` tab)
-
-> Change the default password before deploying: it's seeded in `includes/db.php` (`init_schema`). Update the row in the `admins` table with a new `password_hash(...)` value.
 
 ## Structure
 

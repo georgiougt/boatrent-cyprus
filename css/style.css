@@ -22,6 +22,7 @@
 }
 
 html { scroll-behavior: smooth; }
+#inquiry { scroll-margin-top: 7rem; }   /* clears the fixed header after sending the form */
 body { overflow-x: hidden; }
 
 ::selection { background: #12A4C9; color: #0D1A33; }

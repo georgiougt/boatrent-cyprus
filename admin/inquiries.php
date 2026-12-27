@@ -75,7 +75,7 @@ include __DIR__ . '/includes/admin-header.php';
 
 <?php if ($filter === 'spam' && $inquiries): ?>
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <p class="text-sm text-brand-navy/55">These were not emailed to you. If one is a real customer, set it to New.</p>
+  <p class="text-sm text-brand-navy/55">Messages that look like spam. Doubtful ones are also emailed to you, marked &ldquo;[Possible spam]&rdquo;. If one is a real customer, set it to New.</p>
   <form method="post" data-confirm="Delete all spam messages permanently?">
     <?php echo csrf_field(); ?>
     <input type="hidden" name="action" value="delete-spam">

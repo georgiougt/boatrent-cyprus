@@ -3,12 +3,16 @@
  * Spam checks for the inquiry forms. No captcha and no outside service, so
  * guests notice nothing and no data leaves the site.
  *
- * Each check adds points; at SPAM_THRESHOLD the inquiry is filed under "Spam"
- * in the admin and not emailed. Nothing is thrown away, so a real guest caught
- * by mistake can still be found and moved back.
+ * Each check adds points. From SPAM_THRESHOLD the inquiry is filed under "Spam"
+ * in the admin and emailed with "[Possible spam]" in the subject, since some of
+ * these are real guests. From SPAM_CERTAIN it is filed but not emailed. Nothing
+ * is thrown away, so a real guest caught by mistake can still be moved back.
  */
 
 const SPAM_THRESHOLD = 3;
+
+/** Needs at least two strong signs, e.g. sent instantly and without a browser. */
+const SPAM_CERTAIN = 6;
 
 /** A person needs at least this long to fill in a form. */
 const SPAM_MIN_SECONDS = 3;
@@ -66,15 +70,19 @@ function outside_links(string $text): array
     )));
 }
 
-/** Spam points for an inquiry. $post is the raw form; $inq the cleaned-up values. */
-function spam_score(array $post, array $inq): int
+/**
+ * Spam points for an inquiry. $post is the raw form; $inq the cleaned-up values.
+ * $retry: the guest is resending after an error, with the form already filled
+ * in, so sending it quickly means nothing.
+ */
+function spam_score(array $post, array $inq, bool $retry = false): int
 {
     $score   = 0;
     $message = (string) $inq['message'];
 
     // How the form was sent.
     $age = form_age_seconds($post);
-    if ($age === null || $age < SPAM_MIN_SECONDS) {
+    if ($age === null || ($age < SPAM_MIN_SECONDS && !$retry)) {
         $score += 3;
     }
     $used = $post['form_used'] ?? '';
@@ -90,8 +98,8 @@ function spam_score(array $post, array $inq): int
     if (preg_match('/https?:|www\./i', $inq['name'])) {
         $score += 3;
     }
-    if (stripos($message, 'boatrentcyprus.com') !== false) {
-        $score += 1;   // sales pitches quote our address back at us; guests rarely do
+    if (preg_match('~boatrentcyprus\.com(?!/(?:boat|routes)/)~i', $message)) {
+        $score += 1;   // sales pitches quote our address back at us; guests link to a boat
     }
     if (preg_match('/\b(?:earn|make|income|profit|win)\b.{0,40}[$€£]\s?\d|\b(?:casino|crypto|bitcoin|forex|backlinks?|seo services?|viagra|payday loans?)\b/iu', $message)) {
         $score += 2;
